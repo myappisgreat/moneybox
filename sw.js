@@ -1,6 +1,6 @@
 // Service Worker：快取網頁外殼，讓 App 可安裝、離線也能開啟
 // 修改檔案後把版本號 +1，手機才會抓到新版
-const CACHE = 'moneybox-v1';
+const CACHE = 'moneybox-v2';
 const SHELL = [
   './',
   './index.html',

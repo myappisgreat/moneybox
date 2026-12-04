@@ -3,8 +3,8 @@ import { firebaseConfig } from './firebase-config.js';
 const FIREBASE_VER = '10.12.2';
 const DEPOSIT = 10;
 const BANKS = [
-  { id: 'liu', name: '劉朔齊的存錢筒', theme: 'blue' },
-  { id: 'su',  name: '蘇怡恩的存錢筒', theme: 'pink' },
+  { id: 'liu', name: '劉朔齊的存錢筒', theme: 'blue', sheep: 'black' },
+  { id: 'su',  name: '蘇怡恩的存錢筒', theme: 'pink', sheep: 'white' },
 ];
 const nameOf = id => (BANKS.find(b => b.id === id) || {}).name || id;
 
@@ -26,26 +26,36 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-const PIG_SVG = `
+// 羊毛是一團圓圈：先畫大一圈的外框色，再畫羊毛色，只留下外輪廓
+const WOOL = [[24,60,8],[40,62,18],[52,46,18],[72,40,19],[92,44,18],[106,58,17],[104,78,17],[86,88,17],[64,90,17],[44,82,17],[75,66,26]];
+const TUFT = [[116,44,7],[124,40,8],[132,44,7]];
+const circles = (list, grow) => list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + grow}"/>`).join('');
+const SHEEP_SVG = `
 <svg viewBox="0 0 150 120" aria-hidden="true">
-  <rect x="62" y="14" width="26" height="6" rx="3" fill="#3b2f33" opacity=".75"/>
-  <ellipse cx="75" cy="68" rx="58" ry="42" fill="var(--c)"/>
-  <path d="M40 34 L48 14 L60 30 Z" fill="var(--cd)"/>
-  <rect x="36" y="98" width="14" height="16" rx="5" fill="var(--cd)"/>
-  <rect x="98" y="98" width="14" height="16" rx="5" fill="var(--cd)"/>
-  <ellipse cx="128" cy="68" rx="12" ry="14" fill="var(--cd)"/>
-  <circle cx="125" cy="64" r="2.6" fill="#3b2f33"/>
-  <circle cx="131" cy="72" r="2.6" fill="#3b2f33"/>
-  <circle cx="104" cy="52" r="5" fill="#3b2f33"/>
-  <circle cx="105.5" cy="50.5" r="1.6" fill="#fff"/>
-  <path d="M18 66 q-12 -6 -6 -16" stroke="var(--cd)" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g fill="var(--face)">
+    <rect x="44" y="88" width="10" height="26" rx="4"/>
+    <rect x="62" y="92" width="10" height="22" rx="4"/>
+    <rect x="86" y="92" width="10" height="22" rx="4"/>
+    <rect x="100" y="88" width="10" height="26" rx="4"/>
+  </g>
+  <g fill="var(--wool-o)">${circles(WOOL, 2.5)}</g>
+  <g fill="var(--wool)">${circles(WOOL, 0)}</g>
+  <rect x="58" y="27" width="28" height="6" rx="3" fill="var(--slot)"/>
+  <ellipse cx="108" cy="58" rx="10" ry="4.5" fill="var(--ear)" transform="rotate(25 108 58)"/>
+  <ellipse cx="140" cy="58" rx="10" ry="4.5" fill="var(--ear)" transform="rotate(-25 140 58)"/>
+  <ellipse cx="124" cy="64" rx="15" ry="19" fill="var(--face)"/>
+  <g fill="var(--wool-o)">${circles(TUFT, 2)}</g>
+  <g fill="var(--wool)">${circles(TUFT, 0)}</g>
+  <circle cx="118.5" cy="62" r="2.6" fill="var(--eye)"/>
+  <circle cx="129.5" cy="62" r="2.6" fill="var(--eye)"/>
+  <path d="M120 74 q4 4 8 0" stroke="var(--eye)" stroke-width="2" fill="none" stroke-linecap="round"/>
 </svg>`;
 
 function renderBanks() {
   $('#banks').innerHTML = BANKS.map(b => `
-    <article class="bank" data-theme="${b.theme}" data-id="${b.id}">
+    <article class="bank" data-theme="${b.theme}" data-sheep="${b.sheep}" data-id="${b.id}">
       <h2>${b.name}</h2>
-      <div class="pig">${PIG_SVG}</div>
+      <div class="pig">${SHEEP_SVG}</div>
       <div class="balance"><span data-bal>0</span><small>元</small></div>
       <div class="count" data-count>共 0 枚 10 元硬幣</div>
       <div class="actions">
