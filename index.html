@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>存錢筒</title>
+  <meta name="theme-color" content="#ff8fab" />
+  <meta name="description" content="劉朔齊與蘇怡恩的雲端存錢筒" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="存錢筒" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <style>
+    :root {
+      --bg: #fff7f9;
+      --ink: #3b2f33;
+      --muted: #8a7a80;
+      --card: #ffffff;
+      --line: #f1dde3;
+      --pink: #ff8fab;
+      --pink-d: #e5677f;
+      --blue: #6ea8fe;
+      --blue-d: #3f83e6;
+      --gold: #f5b82e;
+      --red: #e5484d;
+      --green: #2f9e66;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));
+    }
+    header {
+      max-width: 880px; margin: 0 auto; padding: 20px 0 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    h1 { font-size: 22px; margin: 0; }
+    .status {
+      font-size: 13px; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #bbb; }
+    .dot.ok { background: var(--green); }
+    .dot.warn { background: var(--gold); }
+    .dot.bad { background: var(--red); }
+
+    main { max-width: 880px; margin: 0 auto; }
+    .banks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+    .bank {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 20px; text-align: center; position: relative; overflow: hidden;
+    }
+    .bank[data-theme="blue"] { --c: var(--blue); --cd: var(--blue-d); }
+    .bank[data-theme="pink"] { --c: var(--pink); --cd: var(--pink-d); }
+    .bank h2 { font-size: 18px; margin: 0 0 8px; }
+    .pig { width: 150px; height: 120px; margin: 4px auto 0; position: relative; }
+    .pig svg { width: 100%; height: 100%; }
+    .coin {
+      position: absolute; left: 50%; top: -30px; width: 28px; height: 28px; margin-left: -14px;
+      border-radius: 50%; background: var(--gold); border: 3px solid #d89a12;
+      color: #7a5200; font-size: 11px; font-weight: 700; display: grid; place-items: center;
+      animation: drop .6s ease-in forwards; pointer-events: none;
+    }
+    @keyframes drop {
+      0% { transform: translateY(0); opacity: 1; }
+      80% { transform: translateY(52px); opacity: 1; }
+      100% { transform: translateY(60px) scaleY(.2); opacity: 0; }
+    }
+    .balance { font-size: 40px; font-weight: 800; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+    .balance small { font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+    .count { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .actions { display: flex; gap: 10px; }
+    button {
+      font: inherit; border: 0; border-radius: 14px; padding: 14px 12px; cursor: pointer;
+      font-weight: 700; font-size: 16px; flex: 1; transition: transform .08s, opacity .2s;
+    }
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-save { background: var(--c); color: #fff; }
+    .btn-save:hover:not(:disabled) { background: var(--cd); }
+    .btn-take { background: #fff; color: var(--cd); border: 2px solid var(--c); }
+
+    section.history {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 16px 20px; margin-top: 16px;
+    }
+    section.history h3 { margin: 0 0 8px; font-size: 16px; }
+    .history ul { list-style: none; margin: 0; padding: 0; }
+    .history li {
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px;
+    }
+    .history li:first-child { border-top: 0; }
+    .history .when { color: var(--muted); font-size: 12px; }
+    .amt.in { color: var(--green); font-weight: 700; }
+    .amt.out { color: var(--red); font-weight: 700; }
+    .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+
+    dialog {
+      border: 0; border-radius: 20px; padding: 20px; width: min(92vw, 360px);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(40, 20, 30, .35); }
+    dialog h3 { margin: 0 0 4px; }
+    dialog p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .quick { display: flex; gap: 8px; margin-bottom: 10px; }
+    .quick button { padding: 8px; font-size: 14px; background: #f7eef1; color: var(--ink); }
+    dialog input {
+      width: 100%; font: inherit; font-size: 22px; padding: 10px 12px; border-radius: 12px;
+      border: 2px solid var(--line); text-align: right;
+    }
+    dialog input:focus { outline: none; border-color: var(--pink); }
+    .err { color: var(--red); font-size: 13px; min-height: 18px; margin: 6px 0; }
+    .dlg-actions { display: flex; gap: 10px; }
+    .btn-cancel { background: #f1eaec; color: var(--ink); }
+    .btn-ok { background: var(--red); color: #fff; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px); opacity: 0;
+      background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 14px; transition: .25s; pointer-events: none; z-index: 10;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .demo-note {
+      background: #fff4d6; border: 1px solid #f3dc9a; color: #6b5200;
+      border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐷 存錢筒</h1>
+    <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">連線中…</span></span>
+  </header>
+
+  <main>
+    <div id="demoNote" class="demo-note" hidden>
+      目前是「本機示範模式」：資料只存在這台裝置。請依 README 設定 Firebase 後即可跨裝置同步。
+    </div>
+
+    <div class="banks" id="banks"></div>
+
+    <section class="history">
+      <h3>最近紀錄</h3>
+      <ul id="history"><li class="empty">還沒有紀錄</li></ul>
+    </section>
+  </main>
+
+  <dialog id="withdrawDlg">
+    <form method="dialog" id="withdrawForm">
+      <h3 id="wdTitle">提領存款</h3>
+      <p id="wdBalance"></p>
+      <div class="quick">
+        <button type="button" data-q="10">10</button>
+        <button type="button" data-q="50">50</button>
+        <button type="button" data-q="100">100</button>
+        <button type="button" data-q="all">全部</button>
+      </div>
+      <input id="wdAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="輸入金額" />
+      <div class="err" id="wdErr"></div>
+      <div class="dlg-actions">
+        <button type="button" class="btn-cancel" id="wdCancel">取消</button>
+        <button type="submit" class="btn-ok" id="wdOk">確認提領</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

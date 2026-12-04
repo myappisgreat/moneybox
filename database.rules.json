@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "balances": {
+      ".read": true,
+      "$bank": {
+        ".write": "$bank === 'liu' || $bank === 'su'",
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 10 === 0"
+      }
+    },
+    "history": {
+      ".read": true,
+      "$entry": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['bank', 'type', 'amount', 'ts']) && (newData.child('type').val() === 'deposit' || newData.child('type').val() === 'withdraw') && newData.child('amount').isNumber() && newData.child('amount').val() > 0"
+      }
+    },
+    "$other": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
